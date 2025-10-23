@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Desafio.Api/Dockerfile
+    container_name: api-desafio
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings:Db=Host=db:5432;Username=secretuser;Password=secretpassword;Database=desafio
+    depends_on:
+      - db
+    networks:
+      pg-network:
+    ports:
+      - "5001:8080"
+  db:
+    image: bitnami/postgresql:latest
+    restart: always
+    ports:
+      - '5432:5432'
+    environment:
+      - POSTGRES_USER=secretuser
+      - POSTGRES_PASSWORD=secretpassword
+      - POSTGRES_DB=desafio
+    networks:
+      pg-network:
+    volumes:
+      - postgres_data:/bitnami/postgresql
+volumes:
+  postgres_data:
+networks:
+  pg-network:
+    driver: bridge
